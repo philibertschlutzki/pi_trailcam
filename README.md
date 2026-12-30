@@ -9,6 +9,45 @@ A complete, ready-to-run Python automation project for the KJK230 Trail Camera (
 **Bluetooth:** V3.3.5
 **Model:** KJK230D-GW20250908
 
+## 📷 Download photos
+
+`download_photos.py` wakes the camera, joins its Wi-Fi, downloads every photo that is not yet on
+the Pi and then switches the Pi back to its previous Wi-Fi.
+
+```bash
+git clone https://github.com/philibertschlutzki/pi_trailcam.git && cd pi_trailcam
+python3 -m venv venv && ./venv/bin/pip install -r requirements.txt
+
+# Try one photo first
+sudo ./venv/bin/python3 download_photos.py --ble --wifi --limit 1 --debug
+
+# Then all of them
+sudo ./venv/bin/python3 download_photos.py --ble --wifi
+```
+
+Photos land in `downloads/`, named by folder, number and recording time. Useful options:
+
+| Option | Effect |
+|---|---|
+| `--list` | only print the photos on the card |
+| `--thumbnails` | small previews instead of originals |
+| `--limit N` | only the newest N photos |
+| `--ble-mac`, `--ssid`, `--wifi-password` | for another camera; Wi-Fi name and password normally come over Bluetooth |
+| `--debug` | write every packet to `trailcam_debug.log` |
+
+- While the script runs, `wlan0` is on the camera's network, so an SSH session over that Wi-Fi
+  drops. Use Ethernet, or run it in `tmux` or with `nohup`.
+- Videos are counted but not downloaded: the camera only streams them.
+- The camera's clock is only set when the Pi's own clock is synchronized over the network.
+
+Status: tested against the captured app traffic and a simulated camera, **not yet against a real
+KJK230**. The protocol is described in [Protocol_analysis.md](Protocol_analysis.md). Run the tests
+with `pip install pytest && pytest`.
+
+> [!WARNING]
+> Everything below, `main.py`, `get_thumbnails.py`, `get_thumbnail_perp.py` and the pages in
+> `docs/` describe earlier attempts. They use the wrong encryption key and cannot log in.
+
 ## 🚀 Overview
 
 This project reverse-engineers and automates the proprietary connection sequence for the KJK230 camera. It handles the entire lifecycle:
